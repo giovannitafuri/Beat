@@ -3,7 +3,7 @@
 
 #include <stdint.h>
 #include <stddef.h>
-#include "Assert.h"
+#include "BeatAssert.h"
 
 // ============================================================================
 // BeatMap<Value>
@@ -47,7 +47,7 @@ public:
         if (needs_resize()) resize();
 
         uint64_t hash = hash_string(key);
-        uint64_t idx  = mix(hash) & mask;
+        size_t   idx  = (size_t)(mix(hash) & mask);
         uint32_t dist = 0;
         Value    v    = val;
 
@@ -83,7 +83,7 @@ public:
     // Safe variant: copies the value out, no dangling-pointer risk.
     bool find(const char *key, Value *out_value) {
         uint64_t h   = hash_string(key);
-        size_t   idx = mix(h) & mask;
+        size_t   idx = (size_t)(mix(h) & mask);
         uint32_t dist = 0;
 
         while (true) {
@@ -101,7 +101,7 @@ public:
     // Returns pointer to value, or nullptr (invalidated on map resize/insert).
     Value *find(const char *key) {
         uint64_t h   = hash_string(key);
-        size_t   idx = mix(h) & mask;
+        size_t   idx = (size_t)(mix(h) & mask);
         uint32_t dist = 0;
 
         while (true) {
@@ -115,7 +115,7 @@ public:
 
     bool remove(const char *key) {
         uint64_t h   = hash_string(key);
-        size_t   idx = mix(h) & mask;
+        size_t   idx = (size_t)(mix(h) & mask);
         uint32_t dist = 0;
 
         while (true) {
@@ -192,7 +192,7 @@ private:
 
     // Direct placement by precomputed hash (used during table resize).
     void raw_insert(uint64_t hash, Value val) {
-        uint64_t idx  = mix(hash) & mask;
+        size_t   idx  = (size_t)(mix(hash) & mask);
         uint32_t dist = 0;
         Value    v    = val;
 

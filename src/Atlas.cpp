@@ -5,11 +5,21 @@
 #include <SDL3_image/SDL_image.h>
 #include <cstdio>
 #include <SDL3/SDL.h>
-#include "Assert.h"
+#include "BeatAssert.h"
 
 namespace Assets {
 
     extern SDL_Renderer* g_renderer;
+
+    static char* duplicate_cstr(const char* src) {
+        size_t len = strlen(src) + 1;
+        char* copy = (char*)malloc(len);
+        ASSERT(copy != nullptr, "Failed to duplicate atlas name");
+        if (copy) {
+            memcpy(copy, src, len);
+        }
+        return copy;
+    }
 
     bool load_atlas(const char* filepath) {
         const char* filename = strrchr(filepath, '/');
@@ -43,7 +53,7 @@ namespace Assets {
         }
 
         if (LoadedAtlasCount < 64) {
-            LoadedAtlasNames[LoadedAtlasCount++] = strdup(filename);
+            LoadedAtlasNames[LoadedAtlasCount++] = duplicate_cstr(filename);
         }
 
         return true;

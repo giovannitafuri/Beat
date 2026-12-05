@@ -1,5 +1,5 @@
 #include "BatchRenderer.h"
-#include "Assert.h"
+#include "BeatAssert.h"
 #include <cstdlib>
 #include <cmath>
 

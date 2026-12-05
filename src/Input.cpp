@@ -1,5 +1,5 @@
 #include "Input.h"
-#include "Assert.h"
+#include "BeatAssert.h"
 
 InputState CurrentInput = {false, false, false, false, false, false};
 

@@ -63,19 +63,50 @@ The entire engine is contained in a few flat files without directory mazes:
 ## Building and Running
 
 ### Requirements
-- A C++11 compiler (`g++` or `clang++`)
-- `SDL3` and `SDL3_image`
-- GNU `make`
+- A C++11 compiler (`MSVC`, `clang++`, or `g++`)
+- `CMake` (>= 3.21)
+- `SDL3` and `SDL3_image` (installed locally with their CMake config packages)
 
-### Compiling
+### Compiling with CMake
+
+#### Linux
 ```bash
-make
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+cmake --build build -j
+./build/beat
 ```
 
-### Running
-```bash
-./build/bin/main
+#### Windows (Visual Studio / MSVC with vcpkg)
+`vcpkg.json` declares `sdl3` and `sdl3-image[png]` in manifest mode. With `VCPKG_ROOT` set (automatic in Developer PowerShell for VS when the vcpkg component is installed):
+
+```powershell
+cmake --preset windows-msvc
+cmake --build --preset windows-msvc-release
+.\build\msvc\Release\beat.exe
 ```
+
+For Debug builds (with AddressSanitizer enabled):
+```powershell
+cmake --build --preset windows-msvc-debug
+.\build\msvc\Debug\beat.exe
+```
+
+Or without presets, passing the toolchain file or `CMAKE_PREFIX_PATH` explicitly:
+```powershell
+cmake -S . -B build -DCMAKE_TOOLCHAIN_FILE="C:\path\to\vcpkg\scripts\buildsystems\vcpkg.cmake"
+cmake --build build --config Release
+.\build\Release\beat.exe
+```
+
+Assets and runtime DLLs (on Windows) are automatically copied next to the executable after the build.
+
+### Debug & Sanitizers
+```bash
+cmake -S . -B build-debug -DCMAKE_BUILD_TYPE=Debug -DBEAT_SANITIZE=ON
+cmake --build build-debug
+```
+
+*(A legacy Linux `Makefile` is also still present in the repository root.)*
 
 ### Controls
 - **A / D:** Rotate spaceship

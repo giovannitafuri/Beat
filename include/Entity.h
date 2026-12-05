@@ -9,14 +9,14 @@
 constexpr size_t ENTITIES_NUM = 150000;
 
 struct Entity {
-    uint64_t id;
+    uint32_t id;
     uint32_t status;
 };
 
 struct World {
     size_t      capacity;
     size_t      entityCount;
-    size_t      *freeList;
+    uint32_t    *freeList;
     size_t      freeListCount;
     uint32_t    *status;
     uint64_t    *componentsMaskList;
@@ -29,7 +29,7 @@ struct World {
 };
 
 World *world_init();
-Entity get_entity(World *w, uint64_t id);
+Entity get_entity(World *w, uint32_t id);
 Entity create_entity(World *w);
 void delete_entity(World *w, Entity e);
 void add_position_component(World *w, uint32_t e, float x, float y);

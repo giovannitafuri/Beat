@@ -3,16 +3,17 @@
 #include <cstdint>
 #include <cstdlib>
 #include <cstdio>
-#include "Assert.h"
+#include <cstring>
+#include "BeatAssert.h"
 
-static uint64_t free_list_pop(World *w) {
+static uint32_t free_list_pop(World *w) {
     if (w->freeListCount > 0) {
         return w->freeList[--w->freeListCount];
     }
     return 0;
 }
 
-static void free_list_add(World *w, uint64_t id) {
+static void free_list_add(World *w, uint32_t id) {
     w->freeList[w->freeListCount++] = id;
 }
 
@@ -35,7 +36,7 @@ World *world_init() {
     new_world->spriteList         = (Sprite*)malloc(sizeof(Sprite) * ENTITIES_NUM);
     new_world->velocityList       = (Velocity*)malloc(sizeof(Velocity) * ENTITIES_NUM);
     new_world->rotationList       = (Rotation*)malloc(sizeof(Rotation) * ENTITIES_NUM);
-    new_world->freeList           = (size_t*)malloc(sizeof(size_t) * ENTITIES_NUM);
+    new_world->freeList           = (uint32_t*)malloc(sizeof(uint32_t) * ENTITIES_NUM);
     
     bool arrays_allocated = new_world->componentsMaskList && new_world->positionList &&
                             new_world->prevPositionList && new_world->status &&
@@ -51,13 +52,13 @@ World *world_init() {
     return new_world;
 } 
 
-Entity get_entity(World *w, uint64_t id) {
+Entity get_entity(World *w, uint32_t id) {
     Entity new_entity = { id, w->status[id] };
     return new_entity;
 }
 
 Entity create_entity(World *w) {
-    uint64_t id = free_list_pop(w);
+    uint32_t id = free_list_pop(w);
     if (id != 0) {
         Entity new_entity = { id, w->status[id] };
         return new_entity;
@@ -66,7 +67,7 @@ Entity create_entity(World *w) {
         return { 0, 0 };
     }
     w->entityCount++;
-    Entity new_entity = { w->entityCount, w->status[w->entityCount] };
+    Entity new_entity = { (uint32_t)w->entityCount, w->status[w->entityCount] };
     return new_entity;
 }
 

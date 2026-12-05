@@ -1,5 +1,5 @@
-#ifndef ASSERT_H
-#define ASSERT_H
+#ifndef BEAT_ASSERT_H
+#define BEAT_ASSERT_H
 
 #include <cstdio>
 #include <cstdlib>
@@ -37,4 +37,4 @@
         } while (0)
 #endif
 
-#endif // ASSERT_H
+#endif // BEAT_ASSERT_H

@@ -1,5 +1,12 @@
 build/
-imgui*
-compile_flags.txt
+out/
+vcpkg_installed/
 tools/
+.vs/
+.vscode/
+.cache/
+
+imgui.ini
+CRASH.log
 benchmark_results.csv
+compile_flags.txt

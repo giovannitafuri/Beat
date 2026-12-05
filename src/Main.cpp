@@ -12,7 +12,7 @@
 #include "Input.h"
 #include "Systems.h"
 #include "Settings.h"
-#include "Assert.h"
+#include "BeatAssert.h"
 #include "imgui.h"
 #include "imgui_impl_sdl3.h"
 #include "imgui_impl_sdlrenderer3.h"

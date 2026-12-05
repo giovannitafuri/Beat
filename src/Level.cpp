@@ -1,7 +1,8 @@
 #include "Level.h"
 #include <cstdio>
 #include <cstdlib>
-#include "Assert.h"
+#include <cstring>
+#include "BeatAssert.h"
 
 Collision CollisionsList[MAX_COLLISIONS];
 uint32_t CollisionsCount = 0;
@@ -52,7 +53,7 @@ void collision_system(World *w) {
         for (int dy = -1; dy <= 1; ++dy) {
             int ny = cy + dy;
             if ((unsigned)ny >= GRID_ROWS) continue;
-            uint32_t row_offset = (uint32_t)ny * GRID_COLS;
+            uint32_t row_offset = (uint32_t)ny * (uint32_t)GRID_COLS;
 
             for (int dx = -1; dx <= 1; ++dx) {
                 int nx = cx + dx;

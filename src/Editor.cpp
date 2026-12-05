@@ -293,7 +293,7 @@ void editor_draw_ui(EditorState* state, World* world, Camera* camera) {
                 if (world->componentsMaskList[i] & COMPONENT_SPRITE) {
                     Sprite& spr = world->spriteList[i];
                     Assets::Atlas* a = spr.atlas;
-                    if (a) { w = a->sprite_width; h = a->sprite_height; }
+                    if (a) { w = (float)a->sprite_width; h = (float)a->sprite_height; }
                 }
                 if (world->componentsMaskList[i] & COMPONENT_COLLIDER) {
                     w = world->colliderList[i].width;
@@ -301,7 +301,7 @@ void editor_draw_ui(EditorState* state, World* world, Camera* camera) {
                 }
 
                 if (mx >= x && mx <= x + w && my >= y && my <= y + h) {
-                    state->selected_entity_id = i;
+                    state->selected_entity_id = (uint32_t)i;
                     ImGui::OpenPopup("EntityContextMenu");
                     break;
                 }
@@ -321,7 +321,7 @@ void editor_draw_ui(EditorState* state, World* world, Camera* camera) {
                 if (world->componentsMaskList[state->selected_entity_id] & COMPONENT_SPRITE) {
                     Sprite& spr = world->spriteList[state->selected_entity_id];
                     Assets::Atlas* a = spr.atlas;
-                    if (a) { w = a->sprite_width; h = a->sprite_height; }
+                    if (a) { w = (float)a->sprite_width; h = (float)a->sprite_height; }
                 }
                 add_collider_component(world, state->selected_entity_id, w, h);
             }
