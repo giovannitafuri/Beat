@@ -35,7 +35,7 @@ extern EventsMachine GlobalEventsMachine;
 void init_event_machine();
 void add_event(Event e);
 Event* get_events(uint32_t *out_count);
-void events_machine_clear();
+void events_machine_swap();
 void event_system(World* world, uint32_t* score);
 
 #endif // EVENT_H

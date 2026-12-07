@@ -126,9 +126,7 @@ int main(int argc, char* argv[]) {
 
         editor_update(&editor_state, world, &main_camera);
 
-        if (!editor_state.is_editor_mode) {
-            event_system(world, &editor_state.score);
-        }
+        
 
         uint64_t phys_start = SDL_GetPerformanceCounter();
         int substeps = 0;
@@ -141,6 +139,9 @@ int main(int argc, char* argv[]) {
                 collision_system(world);
                 resolve_collision_system(world);
                 collisions_list_clear();
+
+                events_machine_swap();
+                event_system(world, &editor_state.score);
             }
             substeps++;
         }
@@ -181,7 +182,7 @@ int main(int argc, char* argv[]) {
         float render_ms = (float)(((double)(render_end - render_start) * 1000.0) / (double)freq);
 
         // --- End of Frame ---
-        events_machine_clear();
+        
 
         uint64_t frame_end = SDL_GetPerformanceCounter();
         float total_ms = (float)(((double)(frame_end - current_time) * 1000.0) / (double)freq);

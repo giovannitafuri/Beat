@@ -104,8 +104,11 @@ void movement_system(World *w) {
                 if (pos.x < 0.0f || pos.x + width > (float)WORLD_WIDTH ||
                     pos.y < 0.0f || pos.y + height > (float)WORLD_HEIGHT ||
                     fabsf(pos.x - player_x) > 2000.0f || fabsf(pos.y - player_y) > 2000.0f) {
-                    delete_entity(w, {(uint32_t)id, w->status[id]});
-                    continue;
+                        Event e;
+                        e.type = EVENT_DEATH;
+                        e.data.death.entity = {(uint32_t)id, w->status[id]};
+                        add_event(e);
+                        continue;
                 }
             } else {
                 if (pos.x < 0.0f) {

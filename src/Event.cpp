@@ -31,7 +31,7 @@ Event* get_events(uint32_t *out_count) {
     }
 }
 
-void events_machine_clear() {
+void events_machine_swap() {
     if (GlobalEventsMachine.currentList == 1) {
         GlobalEventsMachine.currentList = 2; // Swap to B
         GlobalEventsMachine.countA = 0;
@@ -118,6 +118,9 @@ void event_system(World* world, uint32_t* score) {
                     }
                 }
             }
+        } else if (e.type == EVENT_DEATH) {
+            if (!is_entity_valid(world, e.data.death.entity)) continue;
+            delete_entity(world, e.data.death.entity);
         }
     }
 }
