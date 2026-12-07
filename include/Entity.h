@@ -43,4 +43,8 @@ void world_clear(World *w);
 void clear_stress_entities(World *w);
 void world_free(World *w);
 
+inline bool is_entity_valid(World *w, Entity e) {
+    return e.id != 0 && e.id <= w->entityCount && w->status[e.id] == e.status && (e.status & 1) != 0;
+}
+
 #endif // ENTITY_H

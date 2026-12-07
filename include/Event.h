@@ -18,7 +18,7 @@ struct Event {
     union {
         struct { Entity entity; } death;
         struct { float x, y; float dir_x, dir_y; } shoot;
-        struct { uint32_t asteroid_id; uint32_t projectile_id; } asteroid_hit;
+        struct { Entity asteroid; Entity projectile; } asteroid_hit;
     } data; 
 };
 

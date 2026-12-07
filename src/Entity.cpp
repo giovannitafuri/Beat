@@ -14,6 +14,7 @@ static uint32_t free_list_pop(World *w) {
 }
 
 static void free_list_add(World *w, uint32_t id) {
+    ASSERT(w->freeListCount + 1 <= w->capacity, "Failed to add entity to the free list");
     w->freeList[w->freeListCount++] = id;
 }
 
@@ -31,7 +32,7 @@ World *world_init() {
     new_world->componentsMaskList = (uint64_t*)calloc(ENTITIES_NUM, sizeof(uint64_t));
     new_world->positionList       = (Position*)malloc(sizeof(Position) * ENTITIES_NUM);
     new_world->prevPositionList       = (Position*)malloc(sizeof(Position) * ENTITIES_NUM);
-    new_world->status             = (uint32_t*)malloc(sizeof(uint32_t) * ENTITIES_NUM);
+    new_world->status             = (uint32_t*)calloc(ENTITIES_NUM, sizeof(uint32_t));
     new_world->colliderList       = (Collider*)malloc(sizeof(Collider) * ENTITIES_NUM);
     new_world->spriteList         = (Sprite*)malloc(sizeof(Sprite) * ENTITIES_NUM);
     new_world->velocityList       = (Velocity*)malloc(sizeof(Velocity) * ENTITIES_NUM);
@@ -60,19 +61,20 @@ Entity get_entity(World *w, uint32_t id) {
 Entity create_entity(World *w) {
     uint32_t id = free_list_pop(w);
     if (id != 0) {
-        Entity new_entity = { id, w->status[id] };
+        Entity new_entity = { id, ++w->status[id] };
         return new_entity;
     }
     if (w->entityCount + 1 >= w->capacity) {
         return { 0, 0 };
     }
     w->entityCount++;
-    Entity new_entity = { (uint32_t)w->entityCount, w->status[w->entityCount] };
+    Entity new_entity = { (uint32_t)w->entityCount, ++w->status[w->entityCount] };
     return new_entity;
 }
 
 // Mark entity as inactive and add its ID to the free list for reuse.
 void delete_entity(World* w, Entity e) {
+    if (!is_entity_valid(w, e)) return;
     w->componentsMaskList[e.id] = 0;
     w->status[e.id]++;
     free_list_add(w, e.id);
@@ -139,7 +141,7 @@ void clear_stress_entities(World *w) {
     if (w->entityCount <= 1) return;
     for (size_t i = 2; i <= w->entityCount; i++) {
         w->componentsMaskList[i] = 0;
-        w->status[i]++;
+        if (is_entity_valid(w, get_entity(w, (uint32_t)i))) w->status[i]++;
     }
     w->entityCount = 1;
     w->freeListCount = 0;

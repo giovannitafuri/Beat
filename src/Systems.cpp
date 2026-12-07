@@ -148,8 +148,8 @@ void resolve_collision_system(World *w) {
                 (w->componentsMaskList[other_id] & COMPONENT_COLLIDER)) {
                 Event hit_evt;
                 hit_evt.type = EVENT_ASTEROID_HIT;
-                hit_evt.data.asteroid_hit.asteroid_id = other_id;
-                hit_evt.data.asteroid_hit.projectile_id = proj_id;
+                hit_evt.data.asteroid_hit.asteroid = { other_id, w->status[other_id] };
+                hit_evt.data.asteroid_hit.projectile = { proj_id, w->status[proj_id] };
                 add_event(hit_evt);
             }
             continue;

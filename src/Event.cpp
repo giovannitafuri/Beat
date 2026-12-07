@@ -65,8 +65,9 @@ void event_system(World* world, uint32_t* score) {
                 }
             }
         } else if (e.type == EVENT_ASTEROID_HIT) {
-            uint32_t ast_id = e.data.asteroid_hit.asteroid_id;
-            uint32_t proj_id = e.data.asteroid_hit.projectile_id;
+            if (!is_entity_valid(world, e.data.asteroid_hit.asteroid) || !is_entity_valid(world, e.data.asteroid_hit.projectile)) continue;
+            uint32_t ast_id = e.data.asteroid_hit.asteroid.id;
+            uint32_t proj_id = e.data.asteroid_hit.projectile.id;
 
             // Invariant: verify both entities are still active before mutating
             if ((world->componentsMaskList[ast_id] & COMPONENT_COLLIDER) &&
