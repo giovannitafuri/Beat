@@ -74,8 +74,9 @@ void editor_process_event(SDL_Event* event, EditorState* state, World* world, Ca
                     float w = (state->rect_start_x < end_x) ? end_x - state->rect_start_x : state->rect_start_x - end_x;
                     float h = (state->rect_start_y < end_y) ? end_y - state->rect_start_y : state->rect_start_y - end_y;
                     
-                    if (w > 5.0f && h > 5.0f) {
+                    if (w > 5.0f && h > 5.0f && w <= (float)CELL_SIZE && h <= (float)CELL_SIZE) {
                         Entity e = create_entity(world);
+                        if (!is_entity_valid(world, e)) return;
                         add_position_component(world, e.id, x, y);
                         add_collider_component(world, e.id, w, h);
                     }
@@ -349,7 +350,7 @@ void editor_draw_overlay(EditorState* state, World* world, SDL_Renderer* rendere
             rect.w = world->colliderList[i].width;
             rect.h = world->colliderList[i].height;
             
-            SDL_SetRenderDrawColor(renderer, 255, 0, 0, 255);
+            SDL_SetRenderDrawColor(renderer, 0, 0, 255, 255);
             SDL_RenderRect(renderer, &rect);
         }
     }
@@ -367,7 +368,12 @@ void editor_draw_overlay(EditorState* state, World* world, SDL_Renderer* rendere
         r.w = (state->rect_start_x < world_mouse_x) ? world_mouse_x - state->rect_start_x : state->rect_start_x - world_mouse_x;
         r.h = (state->rect_start_y < world_mouse_y) ? world_mouse_y - state->rect_start_y : state->rect_start_y - world_mouse_y;
         
-        SDL_SetRenderDrawColor(renderer, 0, 255, 0, 255);
+        if (r.w <= (float)CELL_SIZE && r.h <= (float)CELL_SIZE) {
+            SDL_SetRenderDrawColor(renderer, 0, 255, 0, 255);
+        } else {
+            SDL_SetRenderDrawColor(renderer, 255, 0, 0, 255);
+        }
+
         SDL_RenderRect(renderer, &r);
     }
 }

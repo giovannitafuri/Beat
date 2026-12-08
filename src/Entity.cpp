@@ -5,6 +5,7 @@
 #include <cstdio>
 #include <cstring>
 #include "BeatAssert.h"
+#include "Level.h"
 
 static uint32_t free_list_pop(World *w) {
     if (w->freeListCount > 0) {
@@ -93,6 +94,7 @@ void add_prev_position_component(World *w, uint32_t e, float x, float y) {
 }
 
 void add_collider_component(World *w, uint32_t e, float width, float height) {
+    ASSERT(width <= (float)CELL_SIZE && height <= (float)CELL_SIZE, "Collider too big");
     Collider new_col = {width, height};
     w->componentsMaskList[e] |= COMPONENT_COLLIDER;
     w->colliderList[e] = new_col;
