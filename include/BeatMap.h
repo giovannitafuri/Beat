@@ -27,8 +27,10 @@ public:
     };
 
     explicit BeatMap(size_t initial_capacity = 16) {
+        ASSERT(initial_capacity > 0 && (initial_capacity & (initial_capacity - 1)) == 0,
+               "BeatMap initial_capacity must be a non-zero power of 2");
         capacity = initial_capacity;
-        mask     = capacity - 1;   // NOTE: initial_capacity must be a power of 2
+        mask     = capacity - 1;
         count    = 0;
         data     = new Item[capacity];
         ASSERT(data != nullptr, "BeatMap memory allocation failed");
@@ -81,7 +83,7 @@ public:
     }
 
     // Safe variant: copies the value out, no dangling-pointer risk.
-    bool find(const char *key, Value *out_value) {
+    bool find(const char *key, Value *out_value) const {
         uint64_t h   = hash_string(key);
         size_t   idx = (size_t)(mix(h) & mask);
         uint32_t dist = 0;
@@ -100,6 +102,20 @@ public:
 
     // Returns pointer to value, or nullptr (invalidated on map resize/insert).
     Value *find(const char *key) {
+        uint64_t h   = hash_string(key);
+        size_t   idx = (size_t)(mix(h) & mask);
+        uint32_t dist = 0;
+
+        while (true) {
+            if (data[idx].hash == 0) return nullptr;
+            if (data[idx].dist < dist) return nullptr;
+            if (data[idx].hash == h) return &data[idx].value;
+            idx = (idx + 1) & mask;
+            dist++;
+        }
+    }
+
+    const Value *find(const char *key) const {
         uint64_t h   = hash_string(key);
         size_t   idx = (size_t)(mix(h) & mask);
         uint32_t dist = 0;
@@ -140,6 +156,16 @@ public:
         return true;
     }
 
+    Item*       raw_data()       { return data; }
+    const Item* raw_data() const { return data; }
+
+    void clear() {
+        for (size_t i = 0; i < capacity; i++) {
+            data[i] = Item{};
+        }
+        count = 0;
+    }
+
     size_t size()      const { return count; }
     size_t capacity_() const { return capacity; }
 
@@ -166,7 +192,7 @@ private:
         return h == 0 ? 1 : h;   // 0 is reserved for EMPTY
     }
 
-    bool needs_resize() {
+    bool needs_resize() const {
         return ((float)(count + 1) / (float)capacity) >= LOAD_FACTOR;
     }
 

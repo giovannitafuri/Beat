@@ -115,13 +115,8 @@ void spawn_stress_entities(World* world, size_t count) {
     if (count == 0) return;
 
     Assets::Atlas* atlas16 = Assets::Atlases.find("particles_16.xpm");
-    if (!atlas16) atlas16 = Assets::Atlases.find("assets/particles_16.xpm");
-
     Assets::Atlas* atlas32 = Assets::Atlases.find("particles_32.xpm");
-    if (!atlas32) atlas32 = Assets::Atlases.find("assets/particles_32.xpm");
-
     Assets::Atlas* atlas64 = Assets::Atlases.find("particles_64.xpm");
-    if (!atlas64) atlas64 = Assets::Atlases.find("assets/particles_64.xpm");
 
     float min_x = 64.0f;
     float max_x = (float)WORLD_WIDTH - 64.0f;

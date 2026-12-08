@@ -11,16 +11,6 @@ namespace Assets {
 
     extern SDL_Renderer* g_renderer;
 
-    static char* duplicate_cstr(const char* src) {
-        size_t len = strlen(src) + 1;
-        char* copy = (char*)malloc(len);
-        ASSERT(copy != nullptr, "Failed to duplicate atlas name");
-        if (copy) {
-            memcpy(copy, src, len);
-        }
-        return copy;
-    }
-
     bool load_atlas(const char* filepath) {
         const char* filename = strrchr(filepath, '/');
         if (!filename) filename = strrchr(filepath, '\\');
@@ -47,14 +37,12 @@ namespace Assets {
         atlas.sprite_height = (int)fh;
         atlas.num_sprites = (int)fw / sprite_width;
 
+        if (Atlas* existing = Atlases.find(filename)) {
+            if (existing->texture) {
+                SDL_DestroyTexture(existing->texture);
+            }
+        }
         Atlases.insert(filename, atlas);
-        if (filename != filepath) {
-            Atlases.insert(filepath, atlas);
-        }
-
-        if (LoadedAtlasCount < 64) {
-            LoadedAtlasNames[LoadedAtlasCount++] = duplicate_cstr(filename);
-        }
 
         return true;
     }

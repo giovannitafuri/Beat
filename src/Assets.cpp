@@ -1,13 +1,9 @@
 #include "Assets.h"
 #include <SDL3/SDL.h>
-#include <cstdlib>
 
 namespace Assets {
     BeatMap<Atlas> Atlases(32);
     SDL_Renderer* g_renderer = nullptr;
-
-    const char* LoadedAtlasNames[64];
-    int LoadedAtlasCount = 0;
 
     void init(SDL_Renderer* renderer) {
         g_renderer = renderer;
@@ -19,10 +15,14 @@ namespace Assets {
     }
 
     void shutdown() {
-        for (int i = 0; i < LoadedAtlasCount; i++) {
-            free((void*)LoadedAtlasNames[i]);
-            LoadedAtlasNames[i] = nullptr;
+        BeatMap<Atlas>::Item* items = Atlases.raw_data();
+        for (size_t i = 0; i < Atlases.capacity_(); i++) {
+            if (items[i].hash != 0 && items[i].value.texture) {
+                SDL_DestroyTexture(items[i].value.texture);
+                items[i].value.texture = nullptr;
+            }
         }
-        LoadedAtlasCount = 0;
+        Atlases.clear();
+        g_renderer = nullptr;
     }
 }
